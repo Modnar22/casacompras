@@ -46,6 +46,17 @@ No primeiro celular: **Configurações → Sincronização → Criar quadro**, i
 
 > Se os celulares estiverem fora de casa, o app continua funcionando normalmente. Ao reconectar ao Wi-Fi da rede do servidor, as alterações pendentes sobem e as alterações da outra pessoa baixam automaticamente.
 
+### Migrando os dados do app desktop para o celular
+
+O desktop e o celular têm armazenamentos separados. Para levar o que já foi lançado no desktop:
+
+1. No **desktop**: `Configurações → Backup → Exportar JSON`. Guarde o arquivo.
+2. No **celular**, conectado à rede do servidor: `Configurações → Sincronização → Criar quadro`, informando a URL do servidor (`http://IP:3000`).
+3. Ainda no celular: `Configurações → Backup → Importar JSON` e escolha o arquivo do desktop. A importação **substitui** o que estiver no celular e envia os dados ao quadro automaticamente.
+4. Use `Convidar alguém` para a outra pessoa entrar no mesmo quadro.
+
+O desktop não precisa entrar no quadro — ele é apenas a origem do backup, e o limite é de 2 participantes (os dois celulares). Se quiser que o desktop também sincronize ao vivo, ele precisará ocupar uma das duas vagas.
+
 ## Gerar o APK
 
 Requer Android Studio com SDK e JDK 17 (o Gradle do Capacitor 6 não aceita o JDK 25 das versões recentes do Android Studio).
