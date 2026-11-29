@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const targets = [path.join(root, 'www'), path.join(root, 'docs')];
+const targets = [path.join(root, 'www')];
 
 const files = [
     'index.html',

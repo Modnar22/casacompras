@@ -52,6 +52,7 @@ class RemoteAdapter {
     disconnect() {
         clearInterval(this.timer);
         clearTimeout(this.debounce);
+        clearTimeout(this.retryTimer);
         this.timer = null;
         this.pending = null;
     }
@@ -61,11 +62,17 @@ class RemoteAdapter {
             const res = await this.request('/api/state');
             if (!res.ok) throw new Error('Falha ao consultar o quadro');
             const data = await res.json();
+            const wasOffline = !this.connected;
             this.connected = true;
             if (Number(data.revision) > this.revision) {
                 this.revision = Number(data.revision);
                 this.sync.saveConfig(this.config());
                 this.sync.applyRemoteState(data.state);
+            }
+            // Voltou à rede: envia o que ficou pendente enquanto estava fora
+            if (wasOffline && this.pending) {
+                clearTimeout(this.retryTimer);
+                this.push();
             }
         } catch (e) {
             this.connected = false;
@@ -82,7 +89,6 @@ class RemoteAdapter {
     async push() {
         const state = this.pending;
         if (!state) return;
-        this.pending = null;
         try {
             const res = await this.request('/api/state', {
                 method: 'POST',
@@ -93,27 +99,34 @@ class RemoteAdapter {
                 this.revision = Number(data.revision);
                 this.sync.saveConfig(this.config());
                 this.sync.applyRemoteState(data.state);
-            } else if (res.ok) {
-                const data = await res.json();
-                this.revision = Number(data.revision);
-                this.sync.saveConfig(this.config());
-            } else {
-                throw new Error('Falha ao enviar alterações');
+                // tenta reenviar nossa versão sobre a mais recente
+                this.pending = data.state;
+                return;
             }
+            if (!res.ok) throw new Error('Falha ao enviar alterações');
+            const data = await res.json();
+            this.revision = Number(data.revision);
+            this.sync.saveConfig(this.config());
+            if (this.pending === state) this.pending = null;
             this.connected = true;
+            clearTimeout(this.retryTimer);
         } catch (e) {
             this.connected = false;
+            clearTimeout(this.retryTimer);
+            this.retryTimer = setTimeout(() => this.push(), 5000);
         }
         this.sync.refreshStatus();
     }
 
     status() {
+        const pending = this.pending ? ' · alterações pendentes' : '';
         return {
             mode: 'remote',
             label: this.connected
-                ? `Quadro ${this.code} conectado`
-                : `Quadro ${this.code} (offline)`,
-            connected: this.connected
+                ? `Quadro ${this.code} conectado${pending}`
+                : `Quadro ${this.code} offline${pending}`,
+            connected: this.connected,
+            pending: !!this.pending
         };
     }
 }
@@ -271,8 +284,10 @@ const Sync = {
         }
         if (hint) {
             hint.textContent = status.mode === 'remote'
-                ? 'Alterações feitas por qualquer participante aparecem automaticamente. Máximo de 2 pessoas.'
-                : 'Crie um quadro e compartilhe o código com outra pessoa, ou entre com um convite.';
+                ? (status.connected
+                    ? 'Sincronizando na rede local. Máximo de 2 pessoas no quadro.'
+                    : 'Sem conexão com o servidor local. Use o app normalmente: ao voltar à rede, as alterações pendentes são enviadas.')
+                : 'Crie um quadro no servidor da rede local e compartilhe o convite com outra pessoa.';
         }
         return status;
     }

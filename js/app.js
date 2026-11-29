@@ -18,7 +18,7 @@ const App = {
         this.applySidebar();
         Sync.init();
         Sync.onRemoteState = state => this.applyRemoteState(state);
-        if (window.location.search.includes('invite=')) this.handleInviteUrl(window.location.href);
+        if (/[?&](invite|id)=/.test(window.location.search)) this.handleInviteUrl(window.location.href);
         if (window.Capacitor?.registerPlugin) {
             const app = window.Capacitor.registerPlugin('App');
             app?.addListener?.('appUrlOpen', data => this.handleInviteUrl(data.url));
@@ -943,7 +943,7 @@ const App = {
         if (!cfg?.code || !cfg?.token) { this.toast('Entre em um quadro antes de convidar.'); return; }
         try {
             const id = await Sync.createInvite(cfg.url, this.state.profileName);
-            const link = 'https://modnar22.github.io/casacompras/?invite=' + id +
+            const link = 'casacompras://invite?id=' + id +
                 '&server=' + encodeURIComponent(cfg.url);
             document.getElementById('inviteLinkInput').value = link;
             document.getElementById('inviteLinkModal').classList.add('open');
@@ -964,7 +964,7 @@ const App = {
     async handleInviteUrl(urlString) {
         try {
             const u = new URL(urlString);
-            const id = u.searchParams.get('invite');
+            const id = u.searchParams.get('id') || u.searchParams.get('invite');
             const server = u.searchParams.get('server');
             if (!id || !server) return;
             const info = await Sync.fetchInvite(server, id);

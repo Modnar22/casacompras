@@ -20,7 +20,7 @@
     "build:web": "node scripts/copy-web.js",
     "cap:sync": "npm run build:web && cap sync android",
     "build:apk": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
-    "sync:server": "node server/server.js"
+    "sync:server": "python server/server.py"
   },
   "build": {
     "appId": "com.casacompras.app",

@@ -1,42 +1,45 @@
-# Servidor de sincronização
+# Servidor de sincronização local
 
-Servidor mínimo para compartilhar o quadro entre **duas pessoas**, com código de convite e senha. Não usa dependências externas.
+Servidor **Python puro** (sem `pip install`) para compartilhar o quadro entre duas pessoas **apenas na rede local**. Nada é enviado para a internet ou para o GitHub.
 
-## Rodar localmente
+## Rodar
 
 ```bash
-node server/server.js
+python server/server.py
+# escolha um IP/porta específicos:
+python server/server.py --host 192.168.1.10 --port 3000
+# HTTPS opcional (celular precisa confiar no certificado):
+python server/server.py --cert cert.pem --key key.pem
 ```
 
-Porta padrão: `3000` (configure com `PORT=4000 node server/server.js`).
+Use a URL `http://<ip-da-maquina>:3000` no app (Configurações → Sincronização). Os dois celulares precisam estar na mesma rede.
 
-No app, abra **Configurações → Sincronização → Criar quadro**, informe a URL `http://localhost:3000` e uma senha. A primeira pessoa recebe um código de 6 caracteres e o compartilha com a outra. A segunda escolhe **Entrar com convite**, informa URL, código e a mesma senha.
+## Convite
 
-## Expor para os celulares
-
-O servidor precisa estar acessível pela mesma URL dos dois dispositivos. Opções:
-
-- **LAN**: use o IP da máquina (`http://192.168.x.x:3000`) e libere a porta no firewall.
-- **VPS**: rode com `PORT=3000 node server/server.js` atrás de um domínio com HTTPS.
-- **Túnel**: `cloudflared tunnel --url http://localhost:3000` e use a URL gerada.
-
-> Em produção use **HTTPS**, pois a senha e os dados trafegam pela rede.
+O primeiro usuário cria o quadro e clica em **Convidar alguém**. O app gera um link `casacompras://invite?id=<id>&server=<url>`. Ao abrir no segundo celular, o APK abre e mostra **"X te convidou..."** com Aceitar/Recusar. O convite expira em 7 dias e serve para uma pessoa.
 
 ## API
 
 | Rota | Descrição |
 |---|---|
 | `POST /api/boards` | Cria quadro (`{ password }`) → `{ code, token }` |
-| `POST /api/boards/join` | Entra com convite (`{ code, password }`) → `{ code, token }` |
-| `GET /api/state?code=&token=` | Retorna `{ revision, state, updatedAt }` |
-| `POST /api/state?code=&token=` | Salva `{ state, baseRevision }` → `{ revision }` (409 se houve mudança concorrente) |
-| `POST /api/invites?code=&token=` | Cria convite (`{ name }`) → `{ id }` (válido 7 dias) |
-| `GET /api/invites/:id` | Dados do convite para exibir "X te convidou..." |
-| `POST /api/invites/:id/accept` | Aceita e retorna `{ code, token }` para entrar no quadro |
-| `POST /api/invites/:id/decline` | Recusa o convite |
+| `POST /api/boards/join` | Entra com código+senha → `{ code, token }` |
+| `POST /api/invites?code=&token=` | Cria convite (`{ name }`) → `{ id }` |
+| `GET /api/invites/:id` | Dados do convite |
+| `POST /api/invites/:id/accept` | Aceita → `{ code, token }` |
+| `POST /api/invites/:id/decline` | Recusa |
+| `GET /api/state?code=&token=` | `{ revision, state, updatedAt }` |
+| `POST /api/state?code=&token=` | Salva `{ state, baseRevision }`; 409 se houve mudança concorrente |
 
-O link gerado pelo app aponta para o GitHub Pages com `?invite=<id>&server=<url do servidor>`. No APK, um deep link (`https://modnar22.github.io/casacompras/...`) abre o app e dispara a tela de convite.
+## Segurança e privacidade
 
-## Dados
+- Acesso só com **token de membro**; no máximo 2 membros por quadro.
+- Senha armazenada como **SHA-256 com salt**, nunca em texto puro.
+- Limite de 12 tentativas falhas por IP em 60s (resposta 429) e limite de 20 MB por requisição.
+- Dados em `server/data/boards.json`, **ignorado pelo Git**.
+- Por padrão escuta em `0.0.0.0` para ser alcançável na LAN. Não abra essa porta no roteador se quiser manter o acesso restrito à sua casa.
+- Para testar: `python server/smoke_test.py`.
 
-Os quadros ficam em `server/data/boards.json`, **gerado em tempo de execução e ignorado pelo Git**. Senhas são armazenadas apenas como hash SHA-256 com salt; tokens de acesso são aleatórios. Cada quadro aceita no máximo 2 membros.
+## Offline
+
+O app salva tudo localmente primeiro. Se o servidor estiver fora do ar, as alterações ficam na fila e são enviadas assim que a conexão com a rede local volta (a cada 3s o app tenta novamente).
