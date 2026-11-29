@@ -114,6 +114,78 @@ const server = http.createServer(async (req, res) => {
             return send(res, 200, { code, token });
         }
 
+        // Convites (públicos pelo id, pelo prazo de 7 dias)
+        const inviteMatch = url.pathname.match(/^\/api\/invites\/([A-Za-z0-9]+)(\/(accept|decline))?$/);
+        if (inviteMatch) {
+            const inviteId = inviteMatch[1];
+            const action = inviteMatch[3];
+            const all = loadBoards();
+            const found = Object.values(all).find(b => b.invites && b.invites[inviteId]);
+            if (!found) return send(res, 404, { error: 'Convite não encontrado ou expirado.' });
+            const invite = found.invites[inviteId];
+
+            if (req.method === 'GET' && !action) {
+                if (invite.status !== 'pending' || invite.expiresAt < Date.now()) {
+                    return send(res, 410, { error: 'Este convite não está mais disponível.', status: invite.status });
+                }
+                return send(res, 200, {
+                    id: invite.id,
+                    inviterName: invite.inviterName,
+                    boardCode: invite.boardCode,
+                    status: invite.status,
+                    expiresAt: invite.expiresAt
+                });
+            }
+
+            if (req.method === 'POST' && action === 'accept') {
+                if (invite.status !== 'pending' || invite.expiresAt < Date.now()) {
+                    return send(res, 410, { error: 'Este convite expirou ou já foi usado.' });
+                }
+                if (found.members.length >= 2) {
+                    return send(res, 403, { error: 'Este quadro já tem 2 participantes.' });
+                }
+                const token = crypto.randomBytes(24).toString('hex');
+                found.members.push(token);
+                invite.status = 'accepted';
+                found.updatedAt = Date.now();
+                saveBoards(all);
+                return send(res, 200, { code: found.code, token });
+            }
+
+            if (req.method === 'POST' && action === 'decline') {
+                invite.status = 'declined';
+                saveBoards(all);
+                return send(res, 200, { ok: true });
+            }
+        }
+
+        // Criar convite (somente membro do quadro)
+        if (req.method === 'POST' && url.pathname === '/api/invites') {
+            const body = await readBody(req);
+            const code = String(url.searchParams.get('code') || '').toUpperCase();
+            const token = String(url.searchParams.get('token') || '');
+            const boards = loadBoards();
+            const board = boards[code];
+            if (!board || !token || !board.members.includes(token)) {
+                return send(res, 401, { error: 'Acesso negado.' });
+            }
+            if (board.members.length >= 2) {
+                return send(res, 403, { error: 'Este quadro já tem 2 participantes.' });
+            }
+            const id = crypto.randomBytes(12).toString('hex');
+            if (!board.invites) board.invites = {};
+            board.invites[id] = {
+                id,
+                boardCode: code,
+                inviterName: String(body.name || 'Alguém').slice(0, 60),
+                status: 'pending',
+                createdAt: Date.now(),
+                expiresAt: Date.now() + 7 * 24 * 3600 * 1000
+            };
+            saveBoards(boards);
+            return send(res, 200, { id });
+        }
+
         // Autenticação por código + token
         const code = String(url.searchParams.get('code') || '').toUpperCase();
         const token = String(url.searchParams.get('token') || '');

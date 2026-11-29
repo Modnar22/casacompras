@@ -18,7 +18,8 @@ Planejador de compras para casa com lista, valores, links, fotos, parcelas, hist
 - **Comprados**: quando liquidado, o item vai para o histórico com valor total pago, data da compra e comparação com o preço atual (subiu/caiu).
 - **Pechinchas**: aba para promoções com link, loja e foto; botão "Adicionar à lista" transforma em produto.
 - **Orçamento**: total planejado, a comprar, em parcelas, já pago e progresso do limite.
-- **Sincronização**: quadro privado para **2 pessoas**, com código de convite e senha. Veja `server/README.md`.
+- **Sincronização**: quadro privado para **2 pessoas**, com código de convite e senha. Há também **convite por link**: ao abrir o link, o app mostra "X te convidou para participar deste planejamento" com **Aceitar/Recusar** (funciona no PWA e no APK via deep link). Veja `server/README.md`.
+- **Atualização automática do APK**: o app verifica `version.json`; quando há versão nova, mostra botão com tamanho do download, barra de progresso e instala por cima do APK existente.
 - **Backup** JSON, tema claro/escuro, modo compacto, menu recolhível, atalhos de teclado e layout responsivo.
 
 ## Sincronização entre duas pessoas

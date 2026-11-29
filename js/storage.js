@@ -9,7 +9,8 @@ const Storage = {
         budget: 0,
         theme: 'light',
         compact: false,
-        sidebarCollapsed: false
+        sidebarCollapsed: false,
+        profileName: 'Eu'
     },
 
     load() {
@@ -24,7 +25,8 @@ const Storage = {
                 budget: Number(parsed.budget) || 0,
                 theme: parsed.theme === 'dark' ? 'dark' : 'light',
                 compact: !!parsed.compact,
-                sidebarCollapsed: !!parsed.sidebarCollapsed
+                sidebarCollapsed: !!parsed.sidebarCollapsed,
+                profileName: String(parsed.profileName || 'Eu')
             };
         } catch (e) {
             console.warn('Não foi possível carregar os dados:', e);

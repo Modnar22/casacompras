@@ -190,6 +190,46 @@ const Sync = {
         return data.code;
     },
 
+    /** Cria um convite e devolve o id para montar o link */
+    async createInvite(url, name) {
+        const cfg = this.loadConfig();
+        if (!cfg?.code || !cfg?.token) throw new Error('Você precisa estar conectado a um quadro.');
+        const res = await fetch(`${String(url).replace(/\/+$/, '')}/api/invites?code=${encodeURIComponent(cfg.code)}&token=${encodeURIComponent(cfg.token)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name || 'Alguém' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Não foi possível criar o convite');
+        return data.id;
+    },
+
+    async fetchInvite(url, id) {
+        const res = await fetch(`${String(url).replace(/\/+$/, '')}/api/invites/${encodeURIComponent(id)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Convite inválido');
+        return data;
+    },
+
+    async respondInvite(url, id, action) {
+        const res = await fetch(`${String(url).replace(/\/+$/, '')}/api/invites/${encodeURIComponent(id)}/${action}`, {
+            method: 'POST'
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Não foi possível responder ao convite');
+        return data;
+    },
+
+    /** Entra no quadro usando o token gerado pelo aceite do convite */
+    joinWithToken(url, code, token) {
+        const config = { url, code, token, revision: 0 };
+        this.saveConfig(config);
+        const adapter = new RemoteAdapter(config);
+        this.use(adapter);
+        adapter.connect();
+        return code;
+    },
+
     disconnect() {
         this.adapter?.disconnect?.();
         this.clearConfig();

@@ -345,8 +345,16 @@
                                     <button class="btn btn-outline" id="syncJoinBtn"><i class="fas fa-user-plus"></i> Entrar com convite</button>
                                 </div>
                                 <div class="backup-actions" id="syncRemoteActions" style="display:none">
+                                    <button class="btn btn-outline" id="syncInviteBtn"><i class="fas fa-paper-plane"></i> Convidar alguém</button>
                                     <button class="btn btn-outline" id="syncCopyBtn"><i class="fas fa-copy"></i> Copiar código</button>
                                     <button class="btn btn-outline" id="syncDisconnectBtn"><i class="fas fa-unlink"></i> Desconectar</button>
+                                </div>
+                                <div class="profile-row" id="syncProfileRow">
+                                    <label class="field-label" for="inviterNameInput">Seu nome (mostrado no convite)</label>
+                                    <div class="budget-input-row">
+                                        <input type="text" id="inviterNameInput" maxlength="60" placeholder="Seu nome">
+                                        <button class="btn btn-outline" id="saveProfileNameBtn"><i class="fas fa-check"></i></button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -482,6 +490,71 @@
         </div>
     </div>
 
+    <!-- Convite recebido -->
+    <div class="modal-overlay" id="inviteModal" aria-hidden="true">
+        <div class="modal modal-sm" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <div>
+                    <h2>Você foi convidado!</h2>
+                    <p class="modal-subtitle">Participe deste planejamento</p>
+                </div>
+                <button class="btn-icon" id="closeInviteModalBtn"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="invite-avatar"><i class="fas fa-user-plus"></i></div>
+                <p class="invite-text" id="inviteMessage"></p>
+                <p class="field-hint">Ao aceitar, os produtos e o orçamento deste quadro ficam visíveis para você e as alterações são sincronizadas.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="declineInviteBtn"><i class="fas fa-xmark"></i> Recusar</button>
+                <button class="btn btn-primary" id="acceptInviteBtn"><i class="fas fa-check"></i> Aceitar convite</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link do convite gerado -->
+    <div class="modal-overlay" id="inviteLinkModal" aria-hidden="true">
+        <div class="modal modal-sm" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <div>
+                    <h2>Convite pronto</h2>
+                    <p class="modal-subtitle">Envie este link para a outra pessoa</p>
+                </div>
+                <button class="btn-icon" id="closeInviteLinkBtn"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="inviteLinkInput">Link do convite</label>
+                    <input type="text" id="inviteLinkInput" readonly>
+                </div>
+                <p class="field-hint" style="margin-top:10px">Válido por 7 dias e para uma pessoa. O convite aparecerá dentro do app ao abrir o link.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="selectInviteLinkBtn"><i class="fas fa-copy"></i> Copiar link</button>
+                <button class="btn btn-primary" id="doneInviteLinkBtn">Pronto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atualização disponível -->
+    <div class="update-banner" id="updateBanner" aria-hidden="true">
+        <div class="update-info">
+            <span class="update-icon"><i class="fas fa-arrow-circle-down"></i></span>
+            <div>
+                <strong id="updateTitle">Nova versão disponível</strong>
+                <span id="updateMeta"></span>
+            </div>
+        </div>
+        <div class="update-actions">
+            <button class="btn btn-sm btn-primary" id="updateDownloadBtn">Baixar e atualizar</button>
+            <button class="btn btn-sm btn-outline" id="updateDismissBtn">Depois</button>
+        </div>
+        <div class="update-progress" id="updateProgress" style="display:none">
+            <div class="progress-bar"><div class="progress-fill" id="updateProgressFill"></div></div>
+            <span id="updateProgressText">0%</span>
+        </div>
+    </div>
+
     <!-- Sync Modal -->
     <div class="modal-overlay" id="syncModal" aria-hidden="true">
         <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
@@ -608,9 +681,10 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <input type="file" id="importFile" accept=".json" hidden>
 
-    <script src="js/storage.js?v=2"></script>
-    <script src="js/sync.js?v=2"></script>
-    <script src="js/app.js?v=2"></script>
+    <script src="js/storage.js?v=3"></script>
+    <script src="js/sync.js?v=3"></script>
+    <script src="js/updater.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
     <script>
         if ('serviceWorker' in navigator && location.protocol !== 'file:') {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

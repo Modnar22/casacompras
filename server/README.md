@@ -30,6 +30,12 @@ O servidor precisa estar acessível pela mesma URL dos dois dispositivos. Opçõ
 | `POST /api/boards/join` | Entra com convite (`{ code, password }`) → `{ code, token }` |
 | `GET /api/state?code=&token=` | Retorna `{ revision, state, updatedAt }` |
 | `POST /api/state?code=&token=` | Salva `{ state, baseRevision }` → `{ revision }` (409 se houve mudança concorrente) |
+| `POST /api/invites?code=&token=` | Cria convite (`{ name }`) → `{ id }` (válido 7 dias) |
+| `GET /api/invites/:id` | Dados do convite para exibir "X te convidou..." |
+| `POST /api/invites/:id/accept` | Aceita e retorna `{ code, token }` para entrar no quadro |
+| `POST /api/invites/:id/decline` | Recusa o convite |
+
+O link gerado pelo app aponta para o GitHub Pages com `?invite=<id>&server=<url do servidor>`. No APK, um deep link (`https://modnar22.github.io/casacompras/...`) abre o app e dispara a tela de convite.
 
 ## Dados
 

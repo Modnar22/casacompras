@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CasaCompras - Planejador de Compras</title>
+    <link rel="icon" type="image/png" href="assets/icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#173A32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fas fa-basket-shopping"></i></div>
+                    <div class="brand-text">
+                        <span class="brand-name">CasaCompras</span>
+                        <span class="brand-sub">Planejador de Compras</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" data-section="dashboard">
+                    <div class="nav-icon"><i class="fas fa-chart-pie"></i></div>
+                    <span>Painel</span>
+                </a>
+                <a href="#" class="nav-link" data-section="products">
+                    <div class="nav-icon"><i class="fas fa-list-check"></i></div>
+                    <span>Minha Lista</span>
+                    <span class="nav-count" id="navProductCount">0</span>
+                </a>
+                <a href="#" class="nav-link" data-section="bought">
+                    <div class="nav-icon"><i class="fas fa-receipt"></i></div>
+                    <span>Comprados</span>
+                    <span class="nav-count" id="navBoughtCount">0</span>
+                </a>
+                <a href="#" class="nav-link" data-section="deals">
+                    <div class="nav-icon"><i class="fas fa-tags"></i></div>
+                    <span>Pechinchas</span>
+                    <span class="nav-count" id="navDealsCount">0</span>
+                </a>
+                <a href="#" class="nav-link" data-section="settings">
+                    <div class="nav-icon"><i class="fas fa-gear"></i></div>
+                    <span>Configurações</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-ghost" onclick="App.exportData()">
+                    <i class="fas fa-file-arrow-down"></i><span>Exportar dados</span>
+                </button>
+                <button class="btn-ghost" onclick="document.getElementById('importFile').click()">
+                    <i class="fas fa-file-arrow-up"></i><span>Importar dados</span>
+                </button>
+                <div class="keyboard-hint">
+                    <kbd>N</kbd> Novo · <kbd>T</kbd> Tema · <kbd>C</kbd> Compacto
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main" id="mainContent">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="btn-icon mobile-menu" id="mobileMenuBtn" title="Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <h1 class="page-title" id="pageTitle">Painel</h1>
+                        <p class="page-subtitle" id="pageSubtitle">Visão geral do seu planejamento</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn btn-primary" id="btnAddProduct">
+                        <i class="fas fa-plus"></i><span>Novo Produto</span>
+                    </button>
+                    <button class="btn btn-primary" id="btnAddDeal" style="display:none">
+                        <i class="fas fa-tag"></i><span>Nova Pechincha</span>
+                    </button>
+                    <button class="btn-icon" id="compactToggle" title="Modo compacto (C)">
+                        <i class="fas fa-compress" id="compactIcon"></i>
+                    </button>
+                    <button class="btn-icon" id="themeToggle" title="Alternar tema (T)">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Dashboard -->
+                <section class="page active" id="section-dashboard">
+                    <div class="hero-banner">
+                        <div class="hero-content">
+                            <span class="hero-eyebrow"><i class="fas fa-house-chimney"></i> Seu cantinho, seu planejamento</span>
+                            <h2>Compras organizadas,<br>casa mais feliz.</h2>
+                            <p>Anote o que falta, defina prioridades e acompanhe cada real antes de ir às compras.</p>
+                            <button class="btn btn-hero" id="heroAddBtn"><i class="fas fa-plus"></i> Adicionar primeiro produto</button>
+                        </div>
+                        <div class="hero-art" aria-hidden="true">
+                            <div class="art-circle art-circle-1"></div>
+                            <div class="art-circle art-circle-2"></div>
+                            <i class="fas fa-basket-shopping art-main"></i>
+                            <i class="fas fa-tag art-tag art-tag-1"></i>
+                            <i class="fas fa-heart art-tag art-tag-2"></i>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card stat-planned">
+                            <div class="stat-header">
+                                <span class="stat-label">Total Planejado</span>
+                                <div class="stat-icon"><i class="fas fa-list"></i></div>
+                            </div>
+                            <div class="stat-value" id="statPlanned">R$ 0,00</div>
+                            <div class="stat-footer"><span class="stat-badge" id="statPlannedCount">0 produtos</span></div>
+                        </div>
+                        <div class="stat-card stat-remaining">
+                            <div class="stat-header">
+                                <span class="stat-label">A Comprar</span>
+                                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                            </div>
+                            <div class="stat-value" id="statRemaining">R$ 0,00</div>
+                            <div class="stat-footer"><span class="stat-badge" id="statRemainingCount">0 pendentes</span></div>
+                        </div>
+                        <div class="stat-card stat-installment">
+                            <div class="stat-header">
+                                <span class="stat-label">Em Parcelas</span>
+                                <div class="stat-icon"><i class="fas fa-credit-card"></i></div>
+                            </div>
+                            <div class="stat-value" id="statInstallment">R$ 0,00</div>
+                            <div class="stat-footer"><span class="stat-badge" id="statInstallmentCount">0 em aberto</span></div>
+                        </div>
+                        <div class="stat-card stat-bought">
+                            <div class="stat-header">
+                                <span class="stat-label">Já Pago</span>
+                                <div class="stat-icon"><i class="fas fa-check-double"></i></div>
+                            </div>
+                            <div class="stat-value" id="statBought">R$ 0,00</div>
+                            <div class="stat-footer"><span class="stat-badge" id="statBoughtCount">0 comprados</span></div>
+                        </div>
+                        <div class="stat-card stat-budget">
+                            <div class="stat-header">
+                                <span class="stat-label">Orçamento</span>
+                                <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                            </div>
+                            <div class="stat-value" id="statBudget">R$ 0,00</div>
+                            <div class="stat-footer"><span class="stat-badge" id="statBudgetStatus">Não definido</span></div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card budget-card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Progresso do Orçamento</h2>
+                                    <p class="card-subtitle">Acompanhe o total planejado vs. seu limite</p>
+                                </div>
+                                <i class="fas fa-gauge-high card-header-icon"></i>
+                            </div>
+                            <div class="budget-progress-wrap">
+                                <div class="budget-numbers">
+                                    <span id="budgetUsedLabel">R$ 0,00 usados</span>
+                                    <span id="budgetPercentLabel">0%</span>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" id="budgetProgressFill"></div></div>
+                                <p class="budget-hint" id="budgetHint">Defina um orçamento em Configurações para acompanhar seu limite.</p>
+                            </div>
+                        </div>
+
+                        <div class="card priorities-card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Prioridades</h2>
+                                    <p class="card-subtitle">Itens pendentes com prioridade alta</p>
+                                </div>
+                                <i class="fas fa-star card-header-icon"></i>
+                            </div>
+                            <div id="priorityList" class="priority-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="card recent-card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Adicionados Recentemente</h2>
+                                <p class="card-subtitle">Últimos itens da sua lista</p>
+                            </div>
+                            <button class="btn btn-sm" onclick="App.goTo('products')">Ver todos <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                        <div id="recentList" class="recent-list"></div>
+                    </div>
+                </section>
+
+                <!-- Products -->
+                <section class="page" id="section-products">
+                    <div class="card filters-card">
+                        <div class="filters-row">
+                            <div class="search-box">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input type="text" id="searchInput" placeholder="Buscar produto, link ou observação...">
+                            </div>
+                            <select id="filterCategory" class="select-control" title="Filtrar por categoria">
+                                <option value="">Todas as categorias</option>
+                            </select>
+                            <select id="filterStatus" class="select-control" title="Filtrar por status">
+                                <option value="">Todos os status</option>
+                                <option value="pending">Pendentes</option>
+                                <option value="bought">Em parcelas</option>
+                            </select>
+                            <select id="filterPriority" class="select-control" title="Filtrar por prioridade">
+                                <option value="">Todas prioridades</option>
+                                <option value="high">Alta</option>
+                                <option value="medium">Média</option>
+                                <option value="low">Baixa</option>
+                            </select>
+                            <select id="sortBy" class="select-control" title="Ordenar">
+                                <option value="manual" selected>Ordem manual (arraste)</option>
+                                <option value="newest">Mais recentes</option>
+                                <option value="oldest">Mais antigos</option>
+                                <option value="name">Nome (A-Z)</option>
+                                <option value="price-desc">Maior valor</option>
+                                <option value="price-asc">Menor valor</option>
+                                <option value="priority">Prioridade</option>
+                            </select>
+                        </div>
+                        <div class="filters-summary">
+                            <span id="resultsCount">0 produtos</span>
+                            <span class="field-hint" id="dragHint"></span>
+                            <button class="btn btn-sm btn-ghost" id="clearFilters">Limpar filtros</button>
+                        </div>
+                    </div>
+
+                    <div id="productsGrid" class="products-grid"></div>
+                </section>
+
+                <!-- Comprados / histórico -->
+                <section class="page" id="section-bought">
+                    <div class="page-summary" id="boughtSummary"></div>
+                    <div class="products-grid" id="boughtGrid"></div>
+                </section>
+
+                <!-- Pechinchas -->
+                <section class="page" id="section-deals">
+                    <div class="card filters-card">
+                        <div class="filters-row">
+                            <div class="search-box">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input type="text" id="dealSearch" placeholder="Buscar pechincha, loja ou link...">
+                            </div>
+                            <select id="dealSort" class="select-control" title="Ordenar">
+                                <option value="newest">Mais recentes</option>
+                                <option value="price-asc">Menor preço</option>
+                                <option value="price-desc">Maior preço</option>
+                                <option value="name">Nome (A-Z)</option>
+                            </select>
+                        </div>
+                        <div class="filters-summary">
+                            <span id="dealsCount">0 pechinchas</span>
+                            <span class="field-hint">Ideias de compra salvas para pesquisar depois, sem entrar na lista.</span>
+                        </div>
+                    </div>
+                    <div class="products-grid" id="dealsGrid"></div>
+                </section>
+
+                <!-- Settings -->
+                <section class="page" id="section-settings">
+                    <div class="settings-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Orçamento</h2>
+                                    <p class="card-subtitle">Defina o limite de gastos do seu planejamento</p>
+                                </div>
+                                <i class="fas fa-wallet card-header-icon"></i>
+                            </div>
+                            <div class="setting-body">
+                                <label class="field-label" for="budgetInput">Valor do orçamento (R$)</label>
+                                <div class="budget-input-row">
+                                    <input type="number" id="budgetInput" min="0" step="0.01" placeholder="0,00">
+                                    <button class="btn btn-primary" id="saveBudget">Salvar</button>
+                                </div>
+                                <p class="field-hint">Deixe em 0 para remover o orçamento.</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Categorias</h2>
+                                    <p class="card-subtitle">Organize os produtos por cômodo ou tipo</p>
+                                </div>
+                                <i class="fas fa-tags card-header-icon"></i>
+                            </div>
+                            <div class="setting-body">
+                                <div class="category-input-row">
+                                    <input type="text" id="newCategoryInput" placeholder="Nova categoria (ex.: Cozinha)" maxlength="40">
+                                    <button class="btn btn-primary" id="addCategoryBtn"><i class="fas fa-plus"></i></button>
+                                </div>
+                                <div id="categoryList" class="category-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Backup</h2>
+                                    <p class="card-subtitle">Exporte ou restaure seus dados</p>
+                                </div>
+                                <i class="fas fa-database card-header-icon"></i>
+                            </div>
+                            <div class="setting-body">
+                                <div class="backup-actions">
+                                    <button class="btn btn-outline" onclick="App.exportData()"><i class="fas fa-file-arrow-down"></i> Exportar JSON</button>
+                                    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-arrow-up"></i> Importar JSON</button>
+                                </div>
+                                <p class="field-hint">Seus dados ficam salvos neste navegador/app. Exporte regularmente para não perdê-los.</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Sincronização</h2>
+                                    <p class="card-subtitle">Compartilhe o quadro com uma segunda pessoa</p>
+                                </div>
+                                <i class="fas fa-cloud card-header-icon"></i>
+                            </div>
+                            <div class="setting-body">
+                                <div class="sync-status"><span class="sync-dot"></span><span id="syncStatusLabel">Apenas neste dispositivo</span></div>
+                                <p class="field-hint" id="syncStatusHint">Crie um quadro e compartilhe o código com outra pessoa.</p>
+                                <div id="syncCodeBox" class="sync-code-box" style="display:none"></div>
+                                <div class="backup-actions" id="syncLocalActions">
+                                    <button class="btn btn-outline" id="syncCreateBtn"><i class="fas fa-plus"></i> Criar quadro</button>
+                                    <button class="btn btn-outline" id="syncJoinBtn"><i class="fas fa-user-plus"></i> Entrar com convite</button>
+                                </div>
+                                <div class="backup-actions" id="syncRemoteActions" style="display:none">
+                                    <button class="btn btn-outline" id="syncInviteBtn"><i class="fas fa-paper-plane"></i> Convidar alguém</button>
+                                    <button class="btn btn-outline" id="syncCopyBtn"><i class="fas fa-copy"></i> Copiar código</button>
+                                    <button class="btn btn-outline" id="syncDisconnectBtn"><i class="fas fa-unlink"></i> Desconectar</button>
+                                </div>
+                                <div class="profile-row" id="syncProfileRow">
+                                    <label class="field-label" for="inviterNameInput">Seu nome (mostrado no convite)</label>
+                                    <div class="budget-input-row">
+                                        <input type="text" id="inviterNameInput" maxlength="60" placeholder="Seu nome">
+                                        <button class="btn btn-outline" id="saveProfileNameBtn"><i class="fas fa-check"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Aparência</h2>
+                                    <p class="card-subtitle">Escolha o tema da interface</p>
+                                </div>
+                                <i class="fas fa-palette card-header-icon"></i>
+                            </div>
+                            <div class="setting-body">
+                                <button class="btn btn-outline" id="themeToggleSettings"><i class="fas fa-circle-half-stroke"></i> Alternar claro/escuro</button>
+                    <button class="btn btn-outline" id="compactToggleSettings"><i class="fas fa-compress"></i> Alternar modo compacto</button>
+                    <p class="field-hint">O modo compacto reduz espaçamentos para mostrar mais conteúdo na tela.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="productModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle">Novo Produto</h2>
+                    <p class="modal-subtitle">Preencha os detalhes do item que deseja comprar</p>
+                </div>
+                <button class="btn-icon" id="closeModalBtn" title="Fechar"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="productForm" autocomplete="off">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label for="productName">Nome do produto <span class="required">*</span></label>
+                            <input type="text" id="productName" maxlength="120" required placeholder="Ex.: Geladeira, ventilador, panelas...">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productCategory">Categoria</label>
+                            <select id="productCategory"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productPriority">Prioridade</label>
+                            <select id="productPriority">
+                                <option value="low">Baixa</option>
+                                <option value="medium" selected>Média</option>
+                                <option value="high">Alta</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productPrice">Preço unitário (R$) <span class="required">*</span></label>
+                            <input type="number" id="productPrice" min="0" step="0.01" required placeholder="0,00">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productQty">Quantidade</label>
+                            <input type="number" id="productQty" min="1" step="1" value="1" required>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="productLink">Link do produto</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-link"></i>
+                                <input type="url" id="productLink" placeholder="https://...">
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Foto do produto</label>
+                            <div class="photo-upload">
+                                <div class="photo-preview" id="photoPreview">
+                                    <i class="fas fa-image"></i>
+                                    <span>Sem foto</span>
+                                </div>
+                                <div class="photo-actions">
+                                    <input type="file" id="photoFile" accept="image/*" hidden>
+                                    <button type="button" class="btn btn-outline btn-sm" id="choosePhotoBtn"><i class="fas fa-upload"></i> Escolher arquivo</button>
+                                    <input type="text" id="photoUrlInput" placeholder="Ou cole a URL da imagem">
+                                    <button type="button" class="btn btn-outline btn-sm" id="usePhotoUrlBtn">Usar URL</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" id="removePhotoBtn">Remover foto</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="productNotes">Observações</label>
+                            <textarea id="productNotes" rows="2" maxlength="500" placeholder="Ex.: tamanho, cor, onde comprar, promoção..."></textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="productBought">
+                                <span>Já comprei este item</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group full purchase-section" id="purchaseSection" style="display:none">
+                            <div class="purchase-grid">
+                                <div class="form-group">
+                                    <label for="purchaseDate">Data da compra</label>
+                                    <input type="date" id="purchaseDate">
+                                </div>
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="installmentEnabled">
+                                        <span>Comprei parcelado</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="installment-fields" id="installmentFields" style="display:none">
+                                <div class="form-group">
+                                    <label for="installmentCount">Número de parcelas</label>
+                                    <input type="number" id="installmentCount" min="2" max="60" step="1" value="2">
+                                </div>
+                                <p class="field-hint" id="installmentHint"></p>
+                                <div class="installment-checks" id="installmentChecks"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="saveProductBtn"><i class="fas fa-check"></i> Salvar produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Convite recebido -->
+    <div class="modal-overlay" id="inviteModal" aria-hidden="true">
+        <div class="modal modal-sm" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <div>
+                    <h2>Você foi convidado!</h2>
+                    <p class="modal-subtitle">Participe deste planejamento</p>
+                </div>
+                <button class="btn-icon" id="closeInviteModalBtn"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="invite-avatar"><i class="fas fa-user-plus"></i></div>
+                <p class="invite-text" id="inviteMessage"></p>
+                <p class="field-hint">Ao aceitar, os produtos e o orçamento deste quadro ficam visíveis para você e as alterações são sincronizadas.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="declineInviteBtn"><i class="fas fa-xmark"></i> Recusar</button>
+                <button class="btn btn-primary" id="acceptInviteBtn"><i class="fas fa-check"></i> Aceitar convite</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link do convite gerado -->
+    <div class="modal-overlay" id="inviteLinkModal" aria-hidden="true">
+        <div class="modal modal-sm" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <div>
+                    <h2>Convite pronto</h2>
+                    <p class="modal-subtitle">Envie este link para a outra pessoa</p>
+                </div>
+                <button class="btn-icon" id="closeInviteLinkBtn"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="inviteLinkInput">Link do convite</label>
+                    <input type="text" id="inviteLinkInput" readonly>
+                </div>
+                <p class="field-hint" style="margin-top:10px">Válido por 7 dias e para uma pessoa. O convite aparecerá dentro do app ao abrir o link.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="selectInviteLinkBtn"><i class="fas fa-copy"></i> Copiar link</button>
+                <button class="btn btn-primary" id="doneInviteLinkBtn">Pronto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atualização disponível -->
+    <div class="update-banner" id="updateBanner" aria-hidden="true">
+        <div class="update-info">
+            <span class="update-icon"><i class="fas fa-arrow-circle-down"></i></span>
+            <div>
+                <strong id="updateTitle">Nova versão disponível</strong>
+                <span id="updateMeta"></span>
+            </div>
+        </div>
+        <div class="update-actions">
+            <button class="btn btn-sm btn-primary" id="updateDownloadBtn">Baixar e atualizar</button>
+            <button class="btn btn-sm btn-outline" id="updateDismissBtn">Depois</button>
+        </div>
+        <div class="update-progress" id="updateProgress" style="display:none">
+            <div class="progress-bar"><div class="progress-fill" id="updateProgressFill"></div></div>
+            <span id="updateProgressText">0%</span>
+        </div>
+    </div>
+
+    <!-- Sync Modal -->
+    <div class="modal-overlay" id="syncModal" aria-hidden="true">
+        <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+            <div class="modal-header">
+                <div>
+                    <h2 id="syncModalTitle">Sincronização</h2>
+                    <p class="modal-subtitle">Configure o quadro compartilhado</p>
+                </div>
+                <button class="btn-icon" id="closeSyncModalBtn"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="syncForm" autocomplete="off">
+                <div class="modal-body">
+                    <div class="form-group full">
+                        <label for="syncMode">O que você quer fazer?</label>
+                        <select id="syncMode">
+                            <option value="create">Criar um novo quadro</option>
+                            <option value="join">Entrar com código de convite</option>
+                        </select>
+                    </div>
+                    <div class="form-group full" style="margin-top:13px">
+                        <label for="syncUrl">URL do servidor</label>
+                        <input type="text" id="syncUrl" value="http://localhost:3000" required>
+                    </div>
+                    <div class="form-group full" id="syncCodeGroup" style="margin-top:13px;display:none">
+                        <label for="syncCode">Código do quadro</label>
+                        <input type="text" id="syncCode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase">
+                    </div>
+                    <div class="form-group full" style="margin-top:13px">
+                        <label for="syncPassword">Senha do quadro</label>
+                        <input type="password" id="syncPassword" minlength="4" required placeholder="Mínimo de 4 caracteres">
+                    </div>
+                    <p class="field-hint" style="margin-top:12px">A senha fica apenas no servidor como hash. O código do quadro é a forma de convite para a outra pessoa.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelSyncModalBtn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="syncSubmitBtn"><i class="fas fa-link"></i> Conectar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Deal Modal -->
+    <div class="modal-overlay" id="dealModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
+            <div class="modal-header">
+                <div>
+                    <h2 id="dealModalTitle">Nova Pechincha</h2>
+                    <p class="modal-subtitle">Salve uma promoção para pesquisar antes de comprar</p>
+                </div>
+                <button class="btn-icon" id="closeDealModalBtn"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="dealForm" autocomplete="off">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label for="dealName">Produto <span class="required">*</span></label>
+                            <input type="text" id="dealName" maxlength="120" required placeholder="Ex.: Fone bluetooth">
+                        </div>
+                        <div class="form-group">
+                            <label for="dealPrice">Preço da promoção (R$) <span class="required">*</span></label>
+                            <input type="number" id="dealPrice" min="0" step="0.01" required placeholder="0,00">
+                        </div>
+                        <div class="form-group">
+                            <label for="dealStore">Loja / onde viu</label>
+                            <input type="text" id="dealStore" maxlength="80" placeholder="Ex.: Mercado Livre, shopping...">
+                        </div>
+                        <div class="form-group full">
+                            <label for="dealLink">Link da oferta</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-link"></i>
+                                <input type="url" id="dealLink" placeholder="https://...">
+                            </div>
+                        </div>
+                        <div class="form-group full">
+                            <label>Foto da promoção</label>
+                            <div class="photo-upload">
+                                <div class="photo-preview" id="dealPhotoPreview"><i class="fas fa-image"></i><span>Sem foto</span></div>
+                                <div class="photo-actions">
+                                    <input type="file" id="dealPhotoFile" accept="image/*" hidden>
+                                    <button type="button" class="btn btn-outline btn-sm" id="chooseDealPhotoBtn"><i class="fas fa-upload"></i> Escolher arquivo</button>
+                                    <input type="text" id="dealPhotoUrl" placeholder="Ou cole a URL da imagem">
+                                    <button type="button" class="btn btn-outline btn-sm" id="useDealPhotoUrlBtn">Usar URL</button>
+                                    <button type="button" class="btn btn-ghost btn-sm" id="removeDealPhotoBtn">Remover foto</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group full">
+                            <label for="dealNotes">Observações</label>
+                            <textarea id="dealNotes" rows="2" maxlength="500" placeholder="Ex.: comparar com outras lojas, cupom, validade..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelDealModalBtn">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Salvar pechincha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Dialog -->
+    <div class="modal-overlay" id="confirmModal" aria-hidden="true">
+        <div class="modal modal-sm" role="alertdialog" aria-modal="true">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Confirmar ação</h2>
+                <button class="btn-icon" id="closeConfirmBtn"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body"><p id="confirmMessage"></p></div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="confirmCancelBtn">Cancelar</button>
+                <button class="btn btn-danger" id="confirmOkBtn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualizador de foto -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto do produto">
+        <button class="lightbox-close" id="lightboxClose" title="Fechar (Esc)"><i class="fas fa-xmark"></i></button>
+        <img id="lightboxImg" src="" alt="Foto do produto">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <input type="file" id="importFile" accept=".json" hidden>
+
+    <script src="js/storage.js?v=3"></script>
+    <script src="js/sync.js?v=3"></script>
+    <script src="js/updater.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
+    <script>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+    </script>
+</body>
+</html>

@@ -39,4 +39,15 @@ function post(path, body) {
 
     const conflict = await post(`/api/state?code=${code}&token=${b.data.token}`, { state, baseRevision: 0 });
     console.log('Conflito (revisão antiga):', conflict.status);
+
+    // Convite precisa de um quadro com apenas 1 membro
+    const owner = await post('/api/boards', { password: 'senha123' });
+    const invite = await post(`/api/invites?code=${owner.data.code}&token=${owner.data.token}`, { name: 'Mateus' });
+    console.log('Criar convite:', invite.status, invite.data.id ? 'ok' : invite.data.error);
+    const detail = await request(`/api/invites/${invite.data.id}`);
+    console.log('Ver convite:', detail.status, detail.data.inviterName, detail.data.boardCode);
+    const declined = await post(`/api/invites/${invite.data.id}/decline`);
+    console.log('Recusar convite:', declined.status);
+    const afterDecline = await request(`/api/invites/${invite.data.id}`);
+    console.log('Convite recusado:', afterDecline.status);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -18,6 +18,11 @@ const App = {
         this.applySidebar();
         Sync.init();
         Sync.onRemoteState = state => this.applyRemoteState(state);
+        if (window.location.search.includes('invite=')) this.handleInviteUrl(window.location.href);
+        if (window.Capacitor?.registerPlugin) {
+            const app = window.Capacitor.registerPlugin('App');
+            app?.addListener?.('appUrlOpen', data => this.handleInviteUrl(data.url));
+        }
         this.bindEvents();
         this.renderAll();
         Sync.refreshStatus();
@@ -448,6 +453,7 @@ const App = {
 
     renderSettings() {
         document.getElementById('budgetInput').value = this.state.budget || '';
+        document.getElementById('inviterNameInput').value = this.state.profileName || 'Eu';
         const list = document.getElementById('categoryList');
         list.innerHTML = this.state.categories.length
             ? this.state.categories.map((cat, index) => `
@@ -925,6 +931,79 @@ const App = {
         }, 'Desconectar');
     },
 
+    /* ---------- Convites ---------- */
+    saveProfileName() {
+        this.state.profileName = document.getElementById('inviterNameInput').value.trim() || 'Eu';
+        this.persist();
+        this.toast('Nome salvo para os convites.');
+    },
+
+    async createInvite() {
+        const cfg = Sync.loadConfig();
+        if (!cfg?.code || !cfg?.token) { this.toast('Entre em um quadro antes de convidar.'); return; }
+        try {
+            const id = await Sync.createInvite(cfg.url, this.state.profileName);
+            const link = 'https://modnar22.github.io/casacompras/?invite=' + id +
+                '&server=' + encodeURIComponent(cfg.url);
+            document.getElementById('inviteLinkInput').value = link;
+            document.getElementById('inviteLinkModal').classList.add('open');
+        } catch (e) {
+            this.toast(e.message || 'Não foi possível criar o convite.');
+        }
+    },
+
+    copyInviteLink() {
+        const input = document.getElementById('inviteLinkInput');
+        input.select();
+        input.setSelectionRange(0, 99999);
+        navigator.clipboard?.writeText(input.value)
+            .then(() => this.toast('Link copiado!'))
+            .catch(() => document.execCommand('copy') && this.toast('Link copiado!'));
+    },
+
+    async handleInviteUrl(urlString) {
+        try {
+            const u = new URL(urlString);
+            const id = u.searchParams.get('invite');
+            const server = u.searchParams.get('server');
+            if (!id || !server) return;
+            const info = await Sync.fetchInvite(server, id);
+            this.pendingInvite = { id, server, info };
+            document.getElementById('inviteMessage').innerHTML =
+                `<strong>${this.escapeHtml(info.inviterName)}</strong> te convidou para participar deste planejamento.`;
+            document.getElementById('inviteModal').classList.add('open');
+        } catch (e) {
+            this.toast(e.message || 'Convite inválido ou expirado.');
+        }
+    },
+
+    async acceptInvite() {
+        if (!this.pendingInvite) return;
+        try {
+            const { id, server } = this.pendingInvite;
+            const data = await Sync.respondInvite(server, id, 'accept');
+            Sync.joinWithToken(server, data.code, data.token);
+            this.pendingInvite = null;
+            document.getElementById('inviteModal').classList.remove('open');
+            this.renderSettings();
+            this.toast('Convite aceito! Quadro sincronizado 🎉');
+        } catch (e) {
+            this.toast(e.message || 'Não foi possível aceitar o convite.');
+        }
+    },
+
+    async declineInvite() {
+        if (!this.pendingInvite) return;
+        try {
+            await Sync.respondInvite(this.pendingInvite.server, this.pendingInvite.id, 'decline');
+        } catch (e) {
+            // mesmo falhando, fecha o convite localmente
+        }
+        this.pendingInvite = null;
+        document.getElementById('inviteModal').classList.remove('open');
+        this.toast('Convite recusado.');
+    },
+
     /* ---------- Backup ---------- */
     exportData() {
         const payload = {
@@ -1244,6 +1323,24 @@ const App = {
         });
         document.getElementById('syncCopyBtn').addEventListener('click', () => this.copySyncCode());
         document.getElementById('syncDisconnectBtn').addEventListener('click', () => this.disconnectSync());
+        document.getElementById('syncInviteBtn').addEventListener('click', () => this.createInvite());
+        document.getElementById('saveProfileNameBtn').addEventListener('click', () => this.saveProfileName());
+
+        document.getElementById('closeInviteModalBtn').addEventListener('click', () => {
+            document.getElementById('inviteModal').classList.remove('open');
+        });
+        document.getElementById('acceptInviteBtn').addEventListener('click', () => this.acceptInvite());
+        document.getElementById('declineInviteBtn').addEventListener('click', () => this.declineInvite());
+        document.getElementById('closeInviteLinkBtn').addEventListener('click', () => {
+            document.getElementById('inviteLinkModal').classList.remove('open');
+        });
+        document.getElementById('doneInviteLinkBtn').addEventListener('click', () => {
+            document.getElementById('inviteLinkModal').classList.remove('open');
+        });
+        document.getElementById('selectInviteLinkBtn').addEventListener('click', () => this.copyInviteLink());
+
+        document.getElementById('updateDownloadBtn').addEventListener('click', () => Updater.download());
+        document.getElementById('updateDismissBtn').addEventListener('click', () => Updater.dismiss());
 
         document.getElementById('themeToggle').addEventListener('click', () => this.toggleTheme());
         document.getElementById('themeToggleSettings').addEventListener('click', () => this.toggleTheme());
@@ -1270,6 +1367,8 @@ const App = {
                 if (document.getElementById('productModal').classList.contains('open')) this.closeProductModal();
                 if (document.getElementById('dealModal').classList.contains('open')) this.closeDealModal();
                 if (document.getElementById('syncModal').classList.contains('open')) this.closeSyncModal();
+                if (document.getElementById('inviteModal').classList.contains('open')) document.getElementById('inviteModal').classList.remove('open');
+                if (document.getElementById('inviteLinkModal').classList.contains('open')) document.getElementById('inviteLinkModal').classList.remove('open');
                 if (document.getElementById('confirmModal').classList.contains('open')) this.closeConfirm();
             }
         });
