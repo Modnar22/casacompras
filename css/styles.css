@@ -628,6 +628,9 @@ body { font-size: 14px; line-height: 1.45; }
 
 .sync-status { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
 .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(229,161,58,.15); }
+.version-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.version-row span { color: var(--muted); }
+.version-row strong { font-family: var(--font-head); color: var(--primary); }
 .sync-code-box {
     background: var(--surface-3); border: 1px dashed var(--primary);
     border-radius: 11px; padding: 10px 12px;

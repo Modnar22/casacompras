@@ -1,8 +1,9 @@
 /* CasaCompras - verificação e instalação de atualizações do APK */
 const Updater = {
-    VERSION: '2.3.1',
+    VERSION: '2.4.0',
     INFO_URL: 'https://raw.githubusercontent.com/Modnar22/casacompras/main/version.json',
     available: null,
+    latest: null,
     plugin: null,
     completed: false,
 
@@ -23,18 +24,26 @@ const Updater = {
         return 0;
     },
 
-    async check() {
+    async check(force = false) {
         try {
             const res = await fetch(this.INFO_URL + '?t=' + Date.now(), { cache: 'no-store' });
-            if (!res.ok) return;
+            if (!res.ok) return null;
             const info = await res.json();
-            if (this.compare(info.version, this.VERSION) <= 0) return;
-            if (sessionStorage.getItem('casacompras.update.dismissed') === info.version) return;
+            this.latest = info;
+            if (App && typeof App.renderSettings === 'function') App.renderSettings();
+            if (this.compare(info.version, this.VERSION) <= 0) return null;
+            if (!force && localStorage.getItem('casacompras.update.dismissed') === info.version) return null;
             this.available = info;
             this.show(info);
+            return info;
         } catch (e) {
-            // Sem rede / arquivo indisponível: segue sem avisar
+            return null;
         }
+    },
+
+    async checkNow() {
+        const info = await this.check(true);
+        return info;
     },
 
     formatSize(bytes) {
@@ -45,7 +54,8 @@ const Updater = {
 
     show(info) {
         const banner = document.getElementById('updateBanner');
-        document.getElementById('updateTitle').textContent = `Versão ${info.version} disponível`;
+        document.getElementById('updateTitle').textContent =
+            `Versão ${info.version} disponível (você está na ${this.VERSION})`;
         const size = info.size ? ` · ${this.formatSize(Number(info.size))}` : '';
         document.getElementById('updateMeta').textContent = (info.notes || 'Atualização disponível') + size;
         document.getElementById('updateDownloadBtn').innerHTML =
@@ -58,7 +68,7 @@ const Updater = {
         const banner = document.getElementById('updateBanner');
         banner.classList.remove('show');
         banner.setAttribute('aria-hidden', 'true');
-        if (this.available) sessionStorage.setItem('casacompras.update.dismissed', this.available.version);
+        if (this.available) localStorage.setItem('casacompras.update.dismissed', this.available.version);
     },
 
     async download() {

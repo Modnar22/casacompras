@@ -373,6 +373,21 @@
                     <p class="field-hint">O modo compacto reduz espaçamentos para mostrar mais conteúdo na tela.</p>
                             </div>
                         </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Versão</h2>
+                                    <p class="card-subtitle">Confira a versão instalada e a mais recente</p>
+                                </div>
+                                <i class="fas fa-circle-info card-header-icon"></i>
+                            </div>
+                            <div class="setting-body">
+                                <div class="version-row"><span>Versão instalada</span><strong id="currentVersionLabel">—</strong></div>
+                                <div class="version-row"><span>Versão disponível</span><strong id="availableVersionLabel">—</strong></div>
+                                <button class="btn btn-outline" id="checkUpdatesBtn"><i class="fas fa-rotate"></i> Verificar atualizações</button>
+                            </div>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -681,10 +696,10 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <input type="file" id="importFile" accept=".json" hidden>
 
-    <script src="js/storage.js?v=7"></script>
-    <script src="js/sync.js?v=7"></script>
-    <script src="js/updater.js?v=7"></script>
-    <script src="js/app.js?v=7"></script>
+    <script src="js/storage.js?v=8"></script>
+    <script src="js/sync.js?v=8"></script>
+    <script src="js/updater.js?v=8"></script>
+    <script src="js/app.js?v=8"></script>
     <script>
         if ('serviceWorker' in navigator && location.protocol !== 'file:') {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

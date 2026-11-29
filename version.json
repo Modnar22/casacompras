@@ -1,6 +1,6 @@
 {
-  "version": "2.3.1",
-  "notes": "Quadro com 3 dispositivos (dois celulares e desktop)",
-  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.3.1/CasaCompras-release.apk",
-  "size": 2933622
+  "version": "2.4.0",
+  "notes": "Corrige conexao com o servidor local no Android e mostra as versoes no app",
+  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.4.0/CasaCompras-release.apk",
+  "size": 2933650
 }

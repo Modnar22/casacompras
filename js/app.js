@@ -454,6 +454,9 @@ const App = {
     renderSettings() {
         document.getElementById('budgetInput').value = this.state.budget || '';
         document.getElementById('inviterNameInput').value = this.state.profileName || 'Eu';
+        document.getElementById('currentVersionLabel').textContent = Updater.VERSION;
+        document.getElementById('availableVersionLabel').textContent =
+            Updater.latest?.version ? Updater.latest.version : 'Não verificado';
         const list = document.getElementById('categoryList');
         list.innerHTML = this.state.categories.length
             ? this.state.categories.map((cat, index) => `
@@ -1339,6 +1342,11 @@ const App = {
         });
         document.getElementById('selectInviteLinkBtn').addEventListener('click', () => this.copyInviteLink());
 
+        document.getElementById('checkUpdatesBtn').addEventListener('click', async () => {
+            const info = await Updater.checkNow();
+            this.renderSettings();
+            this.toast(info ? `Versão ${info.version} disponível.` : `Você já está na versão mais recente (${Updater.VERSION}).`);
+        });
         document.getElementById('updateDownloadBtn').addEventListener('click', () => Updater.download());
         document.getElementById('updateDismissBtn').addEventListener('click', () => Updater.dismiss());
 
