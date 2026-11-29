@@ -46,6 +46,8 @@ No primeiro celular: **Configurações → Sincronização → Criar quadro**, i
 
 > Se os celulares estiverem fora de casa, o app continua funcionando normalmente. Ao reconectar ao Wi-Fi da rede do servidor, as alterações pendentes sobem e as alterações da outra pessoa baixam automaticamente.
 
+Se aparecer **"failed to fetch"** ao criar o quadro no Android, use a v2.4.0 ou superior: versões anteriores rodavam o WebView em HTTPS e o navegador bloqueava o acesso ao `http://IP:3000` da rede local (*mixed content*). Verifique também se o celular está na mesma rede e se o `servidor.bat` está rodando. Em `Configurações → Versão` você vê a versão instalada e a disponível, e pode forçar a verificação.
+
 ### Migrando os dados do app desktop para o celular
 
 O desktop e o celular têm armazenamentos separados. Para levar o que já foi lançado no desktop:
