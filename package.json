@@ -1,0 +1,69 @@
+{
+  "name": "casacompras",
+  "version": "2.0.0",
+  "description": "Planejador de compras para casa com lista de produtos, valores, links, fotos, categorias, prioridades, status e orçamento.",
+  "main": "main.js",
+  "license": "MIT",
+  "keywords": [
+    "compras",
+    "planejador",
+    "lista-de-compras",
+    "orcamento",
+    "casa"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "build:web": "node scripts/copy-web.js",
+    "cap:sync": "npm run build:web && cap sync android",
+    "build:apk": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
+    "sync:server": "node server/server.js"
+  },
+  "build": {
+    "appId": "com.casacompras.app",
+    "productName": "CasaCompras",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!node_modules",
+      "!dist",
+      "!*.AppImage",
+      "!*.deb",
+      "!*.exe",
+      "!*.blockmap",
+      "!latest.yml",
+      "!builder-debug.yml"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CasaCompras"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office"
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4"
+  }
+}

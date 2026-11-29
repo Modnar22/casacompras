@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CasaCompras</string>
+    <string name="title_activity_main">CasaCompras</string>
+    <string name="package_name">com.modnar22.casacompras</string>
+    <string name="custom_url_scheme">com.modnar22.casacompras</string>
+</resources>

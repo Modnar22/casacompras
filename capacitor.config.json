@@ -1,0 +1,9 @@
+{
+  "appId": "com.modnar22.casacompras",
+  "appName": "CasaCompras",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {}
+}
