@@ -1,6 +1,6 @@
 # Servidor de sincronização local
 
-Servidor **Python puro** (sem `pip install`) para compartilhar o quadro entre duas pessoas **apenas na rede local**. Nada é enviado para a internet ou para o GitHub.
+Servidor **Python puro** (sem `pip install`) para compartilhar o quadro entre até **3 dispositivos** **apenas na rede local**. Nada é enviado para a internet ou para o GitHub.
 
 ## Rodar
 
@@ -33,7 +33,7 @@ O primeiro usuário cria o quadro e clica em **Convidar alguém**. O app gera um
 
 ## Segurança e privacidade
 
-- Acesso só com **token de membro**; no máximo 2 membros por quadro.
+- Acesso só com **token de membro**; no máximo 3 dispositivos por quadro.
 - Senha armazenada como **SHA-256 com salt**, nunca em texto puro.
 - Limite de 12 tentativas falhas por IP em 60s (resposta 429) e limite de 20 MB por requisição.
 - Dados em `server/data/boards.json`, **ignorado pelo Git**.

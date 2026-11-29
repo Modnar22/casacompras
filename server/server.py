@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CasaCompras Sync - servidor local (Python puro, sem dependências).
 
-Roda apenas na rede local. Cada quadro aceita no máximo 2 participantes.
+Roda apenas na rede local. Cada quadro aceita no máximo 3 dispositivos.
 Dados ficam em server/data/boards.json e nao sao versionados.
 
 Uso:
@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, urlparse
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, 'data', 'boards.json')
 MAX_BODY = 20 * 1024 * 1024
+MAX_MEMBERS = 3
 CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 INVITE_TTL = 7 * 24 * 3600 * 1000
 
@@ -163,8 +164,8 @@ class Handler(BaseHTTPRequestHandler):
                 if password_hash(str(body.get('password', '')), board['salt']) != board['hash']:
                     register_failure(self)
                     return self.send_json(401, {'error': 'Senha incorreta.'})
-                if len(board.get('members', [])) >= 2:
-                    return self.send_json(403, {'error': 'Este quadro ja tem 2 participantes.'})
+                if len(board.get('members', [])) >= MAX_MEMBERS:
+                    return self.send_json(403, {'error': f'Este quadro ja tem {MAX_MEMBERS} participantes.'})
                 member_token = token()
                 board.setdefault('members', []).append(member_token)
                 board['updatedAt'] = int(time.time() * 1000)
@@ -197,8 +198,8 @@ class Handler(BaseHTTPRequestHandler):
                 if method == 'POST' and action == 'accept':
                     if invite['status'] != 'pending' or invite.get('expiresAt', 0) < int(time.time() * 1000):
                         return self.send_json(410, {'error': 'Este convite expirou ou ja foi usado.'})
-                    if len(found.get('members', [])) >= 2:
-                        return self.send_json(403, {'error': 'Este quadro ja tem 2 participantes.'})
+                    if len(found.get('members', [])) >= MAX_MEMBERS:
+                        return self.send_json(403, {'error': f'Este quadro ja tem {MAX_MEMBERS} participantes.'})
                     member_token = token()
                     found.setdefault('members', []).append(member_token)
                     invite['status'] = 'accepted'
@@ -221,8 +222,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not board or not member_token or member_token not in board.get('members', []):
                     register_failure(self)
                     return self.send_json(401, {'error': 'Acesso negado.'})
-                if len(board.get('members', [])) >= 2:
-                    return self.send_json(403, {'error': 'Este quadro ja tem 2 participantes.'})
+                if len(board.get('members', [])) >= MAX_MEMBERS:
+                    return self.send_json(403, {'error': f'Este quadro ja tem {MAX_MEMBERS} participantes.'})
                 invite_id = secrets.token_hex(12)
                 board.setdefault('invites', {})[invite_id] = {
                     'id': invite_id,

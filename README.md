@@ -38,7 +38,7 @@ Os quadros ficam salvos em **`server/data/boards.json`** (pasta ignorada pelo Gi
 
 No primeiro celular: **Configurações → Sincronização → Criar quadro**, informando a URL `http://192.168.1.10:3000`. Depois use **Convidar alguém**; o link gerado abre o app no segundo celular, que aceita o convite sem digitar senha.
 
-- Máximo de **2 participantes** por quadro; senha com hash SHA-256 + salt; tokens aleatórios.
+- Máximo de **3 dispositivos** por quadro (dois celulares + desktop); senha com hash SHA-256 + salt; tokens aleatórios.
 - Limite de tentativas falhas por IP e limite de tamanho de requisição.
 - O servidor escuta na rede local por padrão. **Não faça port forwarding** se quiser manter o acesso restrito.
 - Opcional: `--cert cert.pem --key key.pem` para HTTPS (o celular precisa confiar no certificado).
@@ -55,7 +55,7 @@ O desktop e o celular têm armazenamentos separados. Para levar o que já foi la
 3. Ainda no celular: `Configurações → Backup → Importar JSON` e escolha o arquivo do desktop. A importação **substitui** o que estiver no celular e envia os dados ao quadro automaticamente.
 4. Use `Convidar alguém` para a outra pessoa entrar no mesmo quadro.
 
-O desktop não precisa entrar no quadro — ele é apenas a origem do backup, e o limite é de 2 participantes (os dois celulares). Se quiser que o desktop também sincronize ao vivo, ele precisará ocupar uma das duas vagas.
+Você pode usar as 3 vagas: **celular 1, celular 2 e desktop**. Para isso, entre no quadro também no app desktop usando o código e a senha (`Configurações → Sincronização → Entrar com convite`). Assim o desktop passa a sincronizar ao vivo com os celulares.
 
 ## Gerar o APK
 

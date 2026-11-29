@@ -33,8 +33,11 @@ print('Convidado entra:', status)
 status, err = request('/api/boards/join', {'code': code, 'password': 'errada'})
 print('Senha errada:', status, err.get('error'))
 
+status, member2 = request('/api/boards/join', {'code': code, 'password': 'senha123'})
+print('Terceiro dispositivo:', status)
+
 status, err = request('/api/boards/join', {'code': code, 'password': 'senha123'})
-print('Terceira pessoa:', status, err.get('error'))
+print('Quarto dispositivo (bloqueado):', status, err.get('error'))
 
 state = {'products': [{'id': 'x', 'name': 'Teste'}], 'deals': [], 'budget': 100}
 status, res = request(f'/api/state?code={code}&token={owner["token"]}',

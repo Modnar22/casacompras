@@ -1,5 +1,5 @@
 /* ========================================
-   CasaCompras - sincronização de quadro (2 pessoas)
+   CasaCompras - sincronização de quadro (3 dispositivos)
    Local-first: o localStorage é a fonte de verdade.
    Toda mudança local passa por Sync.notifyLocalChange().
    ======================================== */
@@ -285,7 +285,7 @@ const Sync = {
         if (hint) {
             hint.textContent = status.mode === 'remote'
                 ? (status.connected
-                    ? 'Sincronizando na rede local. Máximo de 2 pessoas no quadro.'
+                    ? 'Sincronizando na rede local. Máximo de 3 dispositivos no quadro.'
                     : 'Sem conexão com o servidor local. Use o app normalmente: ao voltar à rede, as alterações pendentes são enviadas.')
                 : 'Crie um quadro no servidor da rede local e compartilhe o convite com outra pessoa.';
         }
