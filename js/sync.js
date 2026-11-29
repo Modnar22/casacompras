@@ -171,7 +171,7 @@ const Sync = {
         this.refreshStatus();
     },
 
-    async createRemote(url, password) {
+    async createRemote(url, password, state) {
         const res = await fetch(String(url).replace(/\/+$/, '') + '/api/boards', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -184,6 +184,8 @@ const Sync = {
         const adapter = new RemoteAdapter(config);
         this.use(adapter);
         await adapter.connect();
+        // Quem cria o quadro já envia seus dados atuais para o servidor
+        if (state) adapter.onLocalChange(state);
         return data.code;
     },
 

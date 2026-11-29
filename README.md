@@ -60,7 +60,7 @@ Em `Configurações → Versão` você vê a versão instalada e a disponível e
 O desktop e o celular têm armazenamentos separados. Para levar o que já foi lançado no desktop:
 
 1. No **desktop**: `Configurações → Backup → Exportar JSON`. Guarde o arquivo.
-2. No **celular**, conectado à rede do servidor: `Configurações → Sincronização → Criar quadro`, informando a URL do servidor (`http://IP:3000`).
+2. No **celular**, conectado à rede do servidor: `Configurações → Sincronização → Criar quadro`, informando a URL do servidor (`http://IP:3000`). Ao criar, os dados atuais já são enviados ao servidor.
 3. Ainda no celular: `Configurações → Backup → Importar JSON` e escolha o arquivo do desktop. A importação **substitui** o que estiver no celular e envia os dados ao quadro automaticamente.
 4. Use `Convidar alguém` para a outra pessoa entrar no mesmo quadro.
 

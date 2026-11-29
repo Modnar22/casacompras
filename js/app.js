@@ -916,7 +916,7 @@ const App = {
         try {
             const result = mode === 'join'
                 ? await Sync.joinRemote(url, code, password)
-                : await Sync.createRemote(url, password);
+                : await Sync.createRemote(url, password, this.state);
             this.closeSyncModal();
             this.renderSettings();
             this.toast(`Quadro ${result} conectado! Compartilhe o código.`);
