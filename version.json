@@ -1,6 +1,6 @@
 {
-  "version": "2.2.0",
-  "notes": "Servidor local Python, convites por link e sincronização offline",
-  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.2.0/CasaCompras-debug.apk",
-  "size": 3878394
+  "version": "2.3.0",
+  "notes": "Ícone próprio, atualização sem permissão sensitiva e servidor local",
+  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.3.0/CasaCompras-release.apk",
+  "size": 2933624
 }

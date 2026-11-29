@@ -6,7 +6,7 @@ Planejador de compras para casa com lista, valores, fotos, links, parcelas, hist
 
 | Plataforma | Como |
 |---|---|
-| **Android (APK)** | Baixe o APK na [Release mais recente](https://github.com/Modnar22/casacompras/releases) e instale no celular (permitir fontes desconhecidas). |
+| **Android (APK)** | Baixe o APK assinado na [Release mais recente](https://github.com/Modnar22/casacompras/releases) e instale no celular (permitir fontes desconhecidas). Não pedimos permissão para instalar outros apps. |
 | **Navegador** | Abra `index.html` em um navegador moderno. |
 | **Windows/macOS/Linux** | `npm install && npm start` (Electron). |
 
@@ -17,18 +17,24 @@ Planejador de compras para casa com lista, valores, fotos, links, parcelas, hist
 - **Pechinchas**: promoções salvas para pesquisar depois, com botão para mover à lista.
 - **Trabalho offline**: o app funciona sem internet; alterações feitas na rua ficam salvas no dispositivo e são enviadas automaticamente quando ele volta à rede do servidor.
 - **Convite privado**: link `casacompras://invite?...` que abre o app com a mensagem **"X te convidou..."** e botões **Aceitar/Recusar**.
-- **Atualização do APK**: verifica a versão publicada no GitHub e mostra botão com tamanho, barra de progresso e instalação por cima.
+- **Atualização do APK**: verifica a versão publicada no GitHub e mostra botão com tamanho e barra de progresso. O download usa o `DownloadManager` do Android; quando termina, basta tocar na notificação para instalar. Sem permissão de "instalar apps desconhecidos".
 - Tema claro/escuro, modo compacto, backup JSON e atalhos de teclado.
 
 ## Sincronização (servidor Python local)
 
 Os dados **não** ficam no GitHub. Eles trafegam apenas na sua rede local, entre o servidor e os dois celulares conectados a ela.
 
+No Windows, dê duplo clique em **`servidor.bat`** — ele mostra a URL correta e já inicia o servidor na porta 3000.
+
+Ou pela linha de comando:
+
 ```bash
 python server/server.py
 # ou: npm run sync:server
 # IP da sua máquina na rede, ex.: --host 192.168.1.10 --port 3000
 ```
+
+Os quadros ficam salvos em **`server/data/boards.json`** (pasta ignorada pelo Git). Enquanto o celular estiver fora dessa rede, ele guarda as alterações localmente e as envia/baixa assim que reconectar.
 
 No primeiro celular: **Configurações → Sincronização → Criar quadro**, informando a URL `http://192.168.1.10:3000`. Depois use **Convidar alguém**; o link gerado abre o app no segundo celular, que aceita o convite sem digitar senha.
 
@@ -63,6 +69,7 @@ CasaCompras/
 ├── server/server.py           Servidor Python sem dependências
 ├── android/                   Projeto Capacitor (APK)
 ├── apk/                       APK gerado
+├── servidor.bat               Inicia o servidor local no Windows
 ├── scripts/                   Copia web para www/ e gera ícones
 └── main.js / preload.js       Electron
 ```

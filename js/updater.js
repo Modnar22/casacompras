@@ -1,9 +1,10 @@
 /* CasaCompras - verificação e instalação de atualizações do APK */
 const Updater = {
-    VERSION: '2.2.0',
+    VERSION: '2.3.0',
     INFO_URL: 'https://raw.githubusercontent.com/Modnar22/casacompras/main/version.json',
     available: null,
     plugin: null,
+    completed: false,
 
     init() {
         this.plugin = (window.Capacitor && window.Capacitor.registerPlugin)
@@ -48,7 +49,7 @@ const Updater = {
         const size = info.size ? ` · ${this.formatSize(Number(info.size))}` : '';
         document.getElementById('updateMeta').textContent = (info.notes || 'Atualização disponível') + size;
         document.getElementById('updateDownloadBtn').innerHTML =
-            `<i class="fas fa-${this.plugin ? 'download' : 'arrow-up-right-from-square'}"></i> ${this.plugin ? 'Baixar e atualizar' : 'Ver download'}`;
+            `<i class="fas fa-${this.plugin ? 'download' : 'arrow-up-right-from-square'}"></i> ${this.plugin ? 'Baixar atualização' : 'Ver download'}`;
         banner.classList.add('show');
         banner.setAttribute('aria-hidden', 'false');
     },
@@ -67,6 +68,11 @@ const Updater = {
             window.open(info.apkUrl, '_blank', 'noopener,noreferrer');
             return;
         }
+        if (this.completed) {
+            await this.plugin.openDownloads();
+            return;
+        }
+
         const btn = document.getElementById('updateDownloadBtn');
         btn.disabled = true;
         btn.textContent = 'Baixando...';
@@ -75,20 +81,32 @@ const Updater = {
         const text = document.getElementById('updateProgressText');
         progress.style.display = 'flex';
 
-        this.plugin.addListener('downloadProgress', data => {
-            const pct = Number(data.percent) >= 0 ? Number(data.percent) : 0;
-            fill.style.width = pct + '%';
-            text.textContent = `${pct}% · ${this.formatSize(Number(data.downloaded) || 0)} / ${this.formatSize(Number(data.total) || 0)}`;
-        });
-
         try {
             const result = await this.plugin.download({
                 url: info.apkUrl,
-                fileName: 'casacompras-update.apk'
+                fileName: 'CasaCompras-atualizacao.apk'
             });
-            text.textContent = 'Download concluído. Instalando...';
-            await this.plugin.install({ path: result.path });
-            btn.textContent = 'Instalado';
+            const id = result.id;
+            const timer = setInterval(async () => {
+                try {
+                    const p = await this.plugin.progress({ id });
+                    const pct = Number(p.percent) || 0;
+                    fill.style.width = pct + '%';
+                    text.textContent = `${pct}% · ${this.formatSize(Number(p.downloaded))} / ${this.formatSize(Number(p.total))}`;
+                    if (p.status === 'success') {
+                        clearInterval(timer);
+                        this.completed = true;
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-folder-open"></i> Abrir downloads';
+                        text.textContent = 'Baixado! Toque na notificação do Android para instalar.';
+                    } else if (p.status === 'failed') {
+                        clearInterval(timer);
+                        btn.disabled = false;
+                        btn.textContent = 'Tentar novamente';
+                        text.textContent = 'Falha no download. Verifique a conexão.';
+                    }
+                } catch (e) { /* tenta de novo no próximo tick */ }
+            }, 700);
         } catch (e) {
             btn.disabled = false;
             btn.textContent = 'Tentar novamente';
