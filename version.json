@@ -1,6 +1,6 @@
 {
-  "version": "2.4.2",
-  "notes": "Criação de quadro já envia os dados atuais ao servidor",
-  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.4.2/CasaCompras-release.apk",
-  "size": 2934499
+  "version": "2.4.3",
+  "notes": "Botao para desfazer compra e devolver o produto a lista principal",
+  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.4.3/CasaCompras-release.apk",
+  "size": 2934623
 }

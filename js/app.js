@@ -307,6 +307,7 @@ const App = {
             const actions = p.status === 'bought'
                 ? `<button class="btn btn-sm btn-pay" data-action="pay" title="Marcar próxima parcela como paga"><i class="fas fa-credit-card"></i> Pagar parcela</button>
                    <button class="btn btn-sm btn-quit" data-action="quit" title="Quitar todas as parcelas"><i class="fas fa-check-double"></i> Quitar</button>
+                   <button class="btn btn-sm btn-toggle" data-action="unbuy" title="Desfazer compra e voltar à lista"><i class="fas fa-rotate-left"></i></button>
                    <button class="btn btn-sm btn-edit" data-action="edit" title="Editar"><i class="fas fa-pencil"></i></button>
                    <button class="btn btn-sm btn-delete" data-action="delete" title="Excluir"><i class="fas fa-trash"></i></button>`
                 : `<button class="btn btn-sm btn-toggle" data-action="buy" title="Marcar como comprado"><i class="fas fa-check"></i> Comprado</button>
@@ -388,6 +389,7 @@ const App = {
                     </div>
                 </div>
                 <div class="product-footer compact-actions">
+                    <button class="btn btn-sm btn-toggle" data-action="unbuy" title="Voltar para a lista principal"><i class="fas fa-rotate-left"></i> Voltar à lista</button>
                     <button class="btn btn-sm btn-edit" data-action="edit" title="Editar"><i class="fas fa-pencil"></i> Editar</button>
                     <button class="btn btn-sm btn-delete" data-action="delete" title="Excluir"><i class="fas fa-trash"></i> Excluir</button>
                 </div>
@@ -636,6 +638,19 @@ const App = {
         this.persist();
         this.renderAll();
         this.toast('Compra liquidada e movida para Comprados!');
+    },
+
+    unbuyProduct(id) {
+        const p = this.getProduct(id);
+        if (!p) return;
+        p.status = 'pending';
+        p.purchaseDate = null;
+        p.installments = { enabled: false, count: 1, paid: [] };
+        p.currentPrice = null;
+        p.bought = false;
+        this.persist();
+        this.renderAll();
+        this.toast('Produto voltou para a lista principal.');
     },
 
     moveProduct(fromId, toId) {
@@ -1275,6 +1290,7 @@ const App = {
                 case 'buy': this.markBought(id); break;
                 case 'pay': this.payInstallment(id); break;
                 case 'quit': this.liquidate(id); break;
+                case 'unbuy': this.unbuyProduct(id); break;
                 case 'edit': this.openProductModal(id); break;
                 case 'delete': this.deleteProduct(id); break;
                 case 'open-link': e.preventDefault(); this.openLink(btn.closest('a').href); break;
@@ -1287,6 +1303,7 @@ const App = {
             const id = btn.closest('[data-id]')?.dataset.id;
             if (btn.dataset.action === 'edit') this.openProductModal(id);
             if (btn.dataset.action === 'delete') this.deleteProduct(id);
+            if (btn.dataset.action === 'unbuy') this.unbuyProduct(id);
             if (btn.dataset.action === 'update-price') {
                 const p = this.getProduct(id);
                 const input = btn.closest('[data-id]').querySelector('.current-price-input');
