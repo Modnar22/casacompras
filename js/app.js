@@ -903,7 +903,14 @@ const App = {
         const mode = document.getElementById('syncMode').value;
         const url = document.getElementById('syncUrl').value.trim();
         const password = document.getElementById('syncPassword').value;
-        const code = document.getElementById('syncCode').value.trim().toUpperCase();
+        const rawCode = document.getElementById('syncCode').value.trim();
+        // Permite colar o link de convite inteiro no campo de código
+        if (/:\/\//.test(rawCode)) {
+            this.closeSyncModal();
+            this.handleInviteUrl(rawCode);
+            return;
+        }
+        const code = rawCode.toUpperCase();
         if (!/^https?:\/\//i.test(url)) { this.toast('Informe uma URL válida (http://...).'); return; }
         if (mode === 'join' && code.length !== 6) { this.toast('O código do quadro tem 6 caracteres.'); return; }
         try {
@@ -914,7 +921,21 @@ const App = {
             this.renderSettings();
             this.toast(`Quadro ${result} conectado! Compartilhe o código.`);
         } catch (err) {
-            this.toast(err.message || 'Não foi possível conectar ao servidor.');
+            this.toast((err.message || 'Não foi possível conectar.') + ' Confira se o celular está na mesma rede e se o servidor está rodando.');
+        }
+    },
+
+    async testConnection() {
+        const url = document.getElementById('syncUrl').value.trim().replace(/\/+$/, '');
+        const result = document.getElementById('syncTestResult');
+        result.textContent = 'Testando...';
+        try {
+            const res = await fetch(url + '/', { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            result.textContent = data.ok ? 'Servidor acessível ✓' : 'Servidor respondeu, mas com formato inesperado.';
+        } catch (e) {
+            result.textContent = 'Falha: ' + (e.message || 'sem conexão') + '. Verifique IP, Wi-Fi e firewall do PC.';
         }
     },
 
@@ -1324,6 +1345,7 @@ const App = {
         document.getElementById('syncMode').addEventListener('change', e => {
             document.getElementById('syncCodeGroup').style.display = e.target.value === 'join' ? 'block' : 'none';
         });
+        document.getElementById('syncTestBtn').addEventListener('click', () => this.testConnection());
         document.getElementById('syncCopyBtn').addEventListener('click', () => this.copySyncCode());
         document.getElementById('syncDisconnectBtn').addEventListener('click', () => this.disconnectSync());
         document.getElementById('syncInviteBtn').addEventListener('click', () => this.createInvite());

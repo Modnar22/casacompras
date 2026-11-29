@@ -591,11 +591,15 @@
                     </div>
                     <div class="form-group full" style="margin-top:13px">
                         <label for="syncUrl">URL do servidor</label>
-                        <input type="text" id="syncUrl" value="http://localhost:3000" required>
+                        <div class="budget-input-row">
+                            <input type="text" id="syncUrl" value="http://localhost:3000" required>
+                            <button type="button" class="btn btn-outline btn-sm" id="syncTestBtn">Testar</button>
+                        </div>
+                        <p class="field-hint" id="syncTestResult"></p>
                     </div>
                     <div class="form-group full" id="syncCodeGroup" style="margin-top:13px;display:none">
                         <label for="syncCode">Código do quadro</label>
-                        <input type="text" id="syncCode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase">
+                        <input type="text" id="syncCode" placeholder="ABC123 ou cole o link de convite" style="text-transform:uppercase">
                     </div>
                     <div class="form-group full" style="margin-top:13px">
                         <label for="syncPassword">Senha do quadro</label>
@@ -696,10 +700,10 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <input type="file" id="importFile" accept=".json" hidden>
 
-    <script src="js/storage.js?v=8"></script>
-    <script src="js/sync.js?v=8"></script>
-    <script src="js/updater.js?v=8"></script>
-    <script src="js/app.js?v=8"></script>
+    <script src="js/storage.js?v=9"></script>
+    <script src="js/sync.js?v=9"></script>
+    <script src="js/updater.js?v=9"></script>
+    <script src="js/app.js?v=9"></script>
     <script>
         if ('serviceWorker' in navigator && location.protocol !== 'file:') {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

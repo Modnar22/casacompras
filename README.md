@@ -46,7 +46,14 @@ No primeiro celular: **Configurações → Sincronização → Criar quadro**, i
 
 > Se os celulares estiverem fora de casa, o app continua funcionando normalmente. Ao reconectar ao Wi-Fi da rede do servidor, as alterações pendentes sobem e as alterações da outra pessoa baixam automaticamente.
 
-Se aparecer **"failed to fetch"** ao criar o quadro no Android, use a v2.4.0 ou superior: versões anteriores rodavam o WebView em HTTPS e o navegador bloqueava o acesso ao `http://IP:3000` da rede local (*mixed content*). Verifique também se o celular está na mesma rede e se o `servidor.bat` está rodando. Em `Configurações → Versão` você vê a versão instalada e a disponível, e pode forçar a verificação.
+Se aparecer **"failed to fetch"** ao criar/entrar no quadro no Android, use a v2.4.0 ou superior: versões anteriores rodavam o WebView em HTTPS e o navegador bloqueava o acesso ao `http://IP:3000` da rede local (*mixed content*).
+
+Diagnóstico rápido:
+1. No celular, abra `http://IP:3000/` no navegador. Deve aparecer `{"app":"CasaCompras Sync","ok":true}`. Se não aparecer, o problema é rede/firewall do PC (libere a porta 3000 no Firewall do Windows para Python).
+2. No app, abra `Configurações → Sincronização` e use o botão **Testar** ao lado da URL — ele diz se o servidor está acessível.
+3. Se você recebeu um link de convite, pode **colar o link inteiro** no campo "Código do quadro" ao escolher "Entrar com convite".
+
+Em `Configurações → Versão` você vê a versão instalada e a disponível e pode forçar a verificação.
 
 ### Migrando os dados do app desktop para o celular
 

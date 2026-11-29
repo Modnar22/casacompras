@@ -1,6 +1,6 @@
 /* CasaCompras - verificação e instalação de atualizações do APK */
 const Updater = {
-    VERSION: '2.4.0',
+    VERSION: '2.4.1',
     INFO_URL: 'https://raw.githubusercontent.com/Modnar22/casacompras/main/version.json',
     available: null,
     latest: null,

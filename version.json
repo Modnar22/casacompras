@@ -1,6 +1,6 @@
 {
-  "version": "2.4.0",
-  "notes": "Corrige conexao com o servidor local no Android e mostra as versoes no app",
-  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.4.0/CasaCompras-release.apk",
-  "size": 2933650
+  "version": "2.4.1",
+  "notes": "Diagnostico de conexao com o servidor local e aceite de convite por link colado",
+  "apkUrl": "https://github.com/Modnar22/casacompras/releases/download/v2.4.1/CasaCompras-release.apk",
+  "size": 2934077
 }
